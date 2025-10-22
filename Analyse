@@ -1,0 +1,212 @@
+
+'symbol':  Ticker de l'asset - Selection de l'utilisateur sur base de la liste des ticker disponible pour le trading defaut ; 'SOLUSDT',
+ 'inital_side_mode': 'CUSTOM', 'IA DECISION', 'RANDOM' :=> Si IA DECISION ALORS lES PARAMETRES SERONT FOURNIS PAR L IA 
+ 'initial_side': 'LONG' ou 'SHORT',
+ 'sigma_factor_mode' : 'percentage','fix'
+ 'sigma_factor_percent': 0.05,
+ 'sigma_factor_fix ' : 0.1,
+ 'investment_mode': 'percentage','fix'
+ 'investment_pc': 0.50,
+ 'investment_usdt': 100.0,
+ 'max_investment_ratio': 0.70, des  asset disponible en futur 
+ 'leverage_mode': 'max','custom'
+ 'leverage': 100,
+ 'inital_order_max_delay_creation_ms" : 30000
+ 'take_profit_mode': 'percentage','fix_ammount', 
+ 'take_profit_strategy_mode': 'proportional',
+ 'take_profit_pct': 0.05,
+ 'take_profit_fix_ammount': 50.0,
+ 'Ticker_check_interval_ms': 500,
+ 'binance_check_interval_ms': 500,
+ 'rate_limit_threshold': 0.85,
+ 'rate_limit_threshold_pct': 0.85,
+ 'rate_limit_pause_seconds': 60,
+ 'margin_type': 'ISOLATED',
+  'order_adjust_times': 5,
+ 'max_order_retry': 5,
+ 'safety_position_stop_loss_pct': 0.20,
+
+Je sur base de ces parametres je voudrais un algorithme  de trading qui permet de préserver les gain en pnl sur la position par pallier (click) => utilisation des paramtères 'take_profit_mode', 'take_profit_pct','take_profit_fix_ammount'
+L'idée est qu'un pnl delta de la position  soit introduit dans ce calcul représentant le pnl en cours depuis le dernier pallier défini initilement à 0 pour la valeur de la position - la valeur du palie 
+
+
+
+
+Description du bot strategie ; 
+
+Requêtes du bot à l'environment de trading 
+
+		  Lecture des asset du compte futurs (spot et asset) 
+		  Lecture des ordres, et positions en cours avec l'ensemble des données et la time signature (status de l'ordre, Pnl usdt et Pourcentage de la position et valeur, cours de liquidation, prix d'entrée, valeur...etc) et toujousr les times signature
+		  Lecture du cours et volume du tiker défini au fil de l'eau et le plus rapidement possible avec la time signature=> via WebSocket
+	          Lecture des consomation de rate limit à chaque transaction de lecture 
+		  Lecture du nombre de décimal maximum pour le tiker et du levier max 
+
+		
+ 'initial_side': 'LONG' ou 'SHORT',
+ 'sigma_factor_mode' : 'percentage','fix'
+ 'sigma_factor_percent': 0.05,
+ 'sigma_factor_fix ' : 0.1,
+ 'investment_mode': 'percentage','fix'
+ 'investment_pc': 0.50,
+ 'investment_usdt': 100.0,
+ 'max_investment_ratio': 0.70, des  asset disponible en futur 
+ 'leverage_mode': 'max','custom'
+ 'leverage': 100,
+ 'inital_order_max_delay_creation_ms" : 30000
+ 'take_profit_mode': 'percentage','fix_ammount', 
+ 'take_profit_strategy_mode': 'proportional',
+ 'take_profit_pct': 0.05,
+ 'take_profit_fix_ammount': 50.0,
+ 'Ticker_check_interval_ms': 500,
+ 'binance_check_interval_ms': 500,
+		des que la réponse de l'ia est recue il faudra appliquer ces parametres et créer l'ordre inital.
+
+		Dans l'écran settings il faudra ajouter un panel pour l'AI IA avec une sélection de fournisseur (Anthropic,OpenAi, Gimin, DeepSeek), permettre de rentrer les credential et de choisir un model (il faut faire une liste des models répondant rapidement pour chaque provider et mettre celle ci en db à l'intial création de la database)
+
+		Il faudra sauver les settings en db
+
+
+	
+Actions que le bot peut faire : 
+		 
+		  Création d'un ordre Limit  avec un leverage maximum
+		  Modification du cours limit d'un ordre, de la quantité
+		  Anulation d'un ordre 
+	          liquidation market d'une postion
+		  Price limit de cloture d'une position.
+		  Transférer un montant depuis futur asset sur spot asset 
+
+
+
+
+parametres initaux (completé par l'utilisateur)
+
+ 'symbol':  Ticker de l'asset - Selection de l'utilisateur sur base de la liste des ticker disponible pour le trading defaut ; 'SOLUSDT',
+ 'inital_side_mode': 'CUSTOM', 'IA DECISION', 'RANDOM' :=> Si IA DECISION ALORS lES PARAMETRES SERONT FOURNIS PAR L IA 
+ 'initial_side': 'LONG' ou 'SHORT',
+ 'sigma_factor_mode' : 'percentage','fix'
+ 'sigma_factor_percent': 0.05,
+ 'sigma_factor_fix ' : 0.1,
+ 'investment_mode': 'percentage','fix'
+ 'investment_pc': 0.50,
+ 'investment_usdt': 100.0,
+ 'max_investment_ratio': 0.70, des  asset disponible en futur 
+ 'leverage_mode': 'max','custom'
+ 'leverage': 100,
+ 'inital_order_max_delay_creation_ms" : 30000
+ 'take_profit_mode': 'percentage','fix_ammount', 
+ 'take_profit_strategy_mode': 'proportional',
+ 'take_profit_pct': 0.05,
+ 'take_profit_fix_ammount': 50.0,
+ 'Ticker_check_interval_ms': 500,
+ 'binance_check_interval_ms': 500,
+ 'rate_limit_threshold': 0.85,
+ 'rate_limit_threshold_pct': 0.85,
+ 'rate_limit_pause_seconds': 60,
+ 'margin_type': 'ISOLATED',
+  'order_adjust_times': 5,
+ 'max_order_retry': 5,
+ 'safety_position_stop_loss_pct': 0.20,
+
+Parametres devant figurer sur l'écran du bot sous forme de petite card dans un panel lateral parfaitement designé et générique pour permettre d'acceuillir des cards spécifique au setup du bot 
+Ces paramètres devront être initalisé lors de la création de la position et rafraichi à chaque cycle binance_check_interval_ms'
+
+'Global_Pnl' le pnl général de la session complete jusqu'a arrêt du bot. 
+'NbrInversions' Nombre de cycle d'inversion de la position effectuer depuis le démarage du bot
+'Position_pnl_usdt' le pnl de la possition courante => alligné avec binance => 
+'Position_pnl_pourcent' le pnl de la possition courante => alligné avec binance.
+'Position_pnl_next_Click_Take_profit' : Le pnl de position qui correspondra au prochain click take profit 
+'Position_pnl_last_Click_Take_profit' : Le pnl position du dernier click => Quand ClickCounter est reéafecté à 0 celui ci doit être 0
+'Position_pnl_Inversion'; Le Position_pnl qui correspondra au trigger de création de l'ordre d'inversion de la position;
+'ClickCounter' le nombre de click takeprofit effectué depuis la création de la position courrante => 0 à chaque inversion de la position (quand la position est effectivement créee et 0 lors du lancement du bot.
+'Delta_pnl': Le pnl depuis le dernier click_take_Profit = 'Position_pnl_usdt'  - 'Position_pnl_last_Click_Take_profit' 
+'Position_pnl_Inversion'; Le Position_pnl qui correspondra au trigger de création de l'ordre d'inversion de la position;
+
+
+Création de l'ordre inital
+
+if 'investment_mode' not 'fix' ('asset_futur_usdt'*investment_pc)
+If inital_side_mode not 'IA DECISION'
+	then Initial_side  =  If inial_side_Mode = 'RANDOM' the Intial_side = RANDOM (LONG ou SHORT) Else Initial_side 
+	'initial_limit_price' =  current_symbol_Price + (( if sigma_factor_mode='percentage' then  (sigma_factor_percent  * current_symlbol_Price) else  sigma_factor_fix))  * if initial_side ==Short -> -1 else 1, 
+	else 
+	requête à l'api ia  pour obtenir la valeurs des paramètres défini plus haut et du initial_side y compris
+	
+	
+OrderResult=> objet contenant le retour de binance après l'envoi de l'ordre au service => 
+
+		OrderResult.Id (id de l'ordre et ses propriétés, timestamp de signature, statut ..etc et ratelimitusage) => il faut sauver en db
+	 	OrderResult.Status (satus de la treansaction si non ok alors logger l'erreur et refaire une tentative sauf si il s'agit d'un probeme d'autorisation et d'authentification alors il faut disabler le bot et afficher un toast pour demander à l'utilisateur de changer les settings
+
+	
+		Il faut prendre en compte dans cette boucle => Si la création de la position et l'exécution de l'ordre n'a pas été faite dans l'interval de inital_order_max_delay_creation_ms depuis sa création alors il faut modifier le cours limite avec la formule d'affectation de 'initial_limit_price'  décrite plus haut et recommencer le processus précédent de d'inspection de l'execution de l'ordre jusqu'a ce qu'il soit créé
+
+		Si ok alors il faut boucler toutes les 'order_check_interval_ms  pour vérifier son exécution complete et la création de la position' jusqu'a l'exécution de l'ordre et la création de la position. En cas d'exécution partielle il faut attendre 2 cycles  'order_check_interval_ms' et anuller la quantité de l'ordre qui n'a pas été exécuté si il est toujours partiellement exécuté. 
+ 	
+		
+		
+Ordre exécuté et position crée" =>
+
+Calculer à chaque click et à la création de la position 
+
+'Absolute_Click_Take_profit' = if take_profit_strategy_mode'== proportional and take_profit_mode== percentage then 
+			     (( Position_Current_Value  * Take_profit_pc) / 100) 
+		         elseif    take_profit_strategy_mode'== Proportionnelle and Take_profit_mode == fix_ammount then 
+			 ('investment_usdt' * Pourcentage_Take_profit) / 100 : else take_profit_fix_ammount: 
+
+
+'Position_pnl_Inversion' = 'Position_pnl_usdt' - 'Absolute_Click_Take_profit'
+'Position_pnl_last_Click_Take_profit' = 'Position_pnl_usdt'
+'Position_pnl_next_Click_Take_profit'  = 'Position_pnl_usdt' + 'Absolute_Click_Take_profit'
+
+
+'Delta_pnl': = 'Position_pnl_usdt'  - 'Position_pnl_last_Click_Take_profit'
+
+ ClickCounter = 0 
+
+
+
+
+
+Trigger click et inversion check à chaque cycle : :  'binance_check_interval_ms': 500 et après avoir obtenu le rafraichissement des données des ordres et positions 
+
+	si  'Position_pnl_usdt' < = Position_pnl_Inversion=> créer un ordre limit avec un initial_side inverse à celui de la position et avec une quantité 2x de la position et appliquer le process indiqué dans orderResult.
+
+				Quand Position créee : > exécuté les calculs et affectations comme décrit dans "Ordre exécuté et position crée"					
+
+	si  'Position_pnl_usdt' > =  'Position_pnl_next_Click_Take_profit'  => 
+
+								
+							        ClickCounter +1
+								exécuté les calculs et affectations comme décrit dans "Ordre exécuté et position crée"	
+
+
+	Boucler tant que le bot est actif ou que le coche reduce_only est sur true => quand le trigger d'inversion est passé l'ordre doit être d'une quantité équivalente à la quantité de la position, si le bot est arrêter il faut cancler tous les ordres , et liquider la position en market.
+
+
+
+Tous les ordres exécutés et détails doivent être sauver en db avec le status et l'ensemble des indication , à chaque inversion et click la position doit être sauvée en db dans une table historique avec toutes ses caractéristiques. et les indicateurs définis doivent être accompagné dans des champs spécifique et sauvé.
+
+
+
+
+si le bot trading recoit une instruction d'arret il faut il faut passer un ordre limit en tenant compte du sigma avec l'option réduce only pour cloturer la position si une position est active sans ordre présent en cours (inversion) 
+si position présente et ordre inverse en cours il faut attendre l'exécution de celui ci en fonction de la logique décrite plus haut qui assurera la liquidation de la position, mais il faut réduire la quantité à hauteur de la quantité de la position en gardant le meme sens pour l'ordre et ce afin de liquider la position sans en ouvrir une au sens inverse
+si position absente et ordre présent il faut canceler l'ordre present.
+
+si plusieurs ordres sont détectés alors il faut les annuler tous et examiner le pnl de la position, s'il est négatif alors il faut la liquider par un ordre market directement sur la position 
+
+En cas de liquidation ou d'absence de disponible dans usdt_balance_futur permettant d'engager le bot dans son processus il faut arrêter et emettre un log d'erreur avec un toast pour signaler le problème .
+
+Si le disponible excede 2x (ajustable dans les settings) le montant disponible inital il faut transférer 40 pc du disponible futur vers le spot dans le cycle courrant 
+
+
+
+
+
+ 
+
+
+
+
